@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="IE=edge">
+    <meta name="description" content="学习情况分析系统，提供智能学习分析与建议">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>学习情况分析系统 - 个人成绩分析</title>
+    
+    <!-- 本地样式文件（避免CDN加载慢） -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='static2/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='static2/css/fontawesome.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='static2/css/style.css') }}">
+    
+    <!-- Chart.js - 使用本地文件加速 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #e8e0f0;
+            font-family: 'Arial', sans-serif;
+            padding-top: 60px;
+        }
+        .top-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            height: 60px;
+        }
+        .top-nav .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+        .top-nav .brand {
+            font-weight: bold; color: #fff; text-decoration: none; font-size: 18px;
+        }
+        .top-nav .nav-links { display: flex; align-items: center; gap: 5px; }
+        .top-nav .nav-links a {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .top-nav .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+        .top-nav .nav-links a.active {
+            background: rgba(255,255,255,0.25);
+            color: #fff;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-control {
+            border-radius: 5px;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        #results {
+            margin-top: 30px;
+        }
+        #recommendations {
+            white-space: pre-line;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 5px solid #3498db;
+            margin-top: 20px;
+        }
+        .chart-container {
+            margin: 30px 0;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border-color: #bee5eb;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 导航栏（所有页面统一风格） -->
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="brand">学习情况分析系统</a>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('teach') }}">班级分析</a>
+                <a href="{{ url_for('analysis') }}" class="active">个人分析</a>
+                <a href="{{ url_for('habit') }}">学习习惯</a>
+                <a href="{{ url_for('post_comment') }}">学习交流</a>
+                <a href="{{ url_for('about') }}">关于</a>
+                <a href="{{ url_for('login_page') }}">登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="text-center mb-4 section-title">个人成绩分析</h1>
+        
+        <div class="data-entry-area mb-5">
+            <h2 class="section-title">录入学习数据</h2>
+            <div class="entry-form">
+                <form id="studyDataForm">
+                    <div class="form-group">
+                        <label for="subject" class="form-label">科目:</label>
+                        <input type="text" class="form-control" id="subject" placeholder="例如: 数学" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="score" class="form-label">成绩 (0-100):</label>
+                        <input type="number" class="form-control" id="score" min="0" max="100" 
+                               placeholder="输入成绩" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="study_hours" class="form-label">学习时长 (小时):</label>
+                        <input type="number" class="form-control" id="study_hours" min="0.1" step="0.1" 
+                               placeholder="学习时长" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-chart-line me-2"></i>提交分析
+                    </button>
+                </form>
+                
+                <div id="submitStatus" class="mt-3"></div>
+            </div>
+        </div>
+        
+        <div id="results" style="display: none;">
+            <h2 class="section-title">分析结果</h2>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <canvas id="scoreChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <canvas id="hoursChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="recommendation-area mt-4">
+                <h3 class="section-title">AI学习建议</h3>
+                <div id="recommendations" class="alert alert-info">
+                    建议将在数据分析后显示...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='static2/js/jquery-3.5.1.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='static2/js/bootstrap.bundle.min.js') }}"></script>
+    
+    <script>
+        let scoreChart, hoursChart;
+
+                function renderMarkdownSimple(markdownText) {
+            if (!markdownText) return '<p>暂无建议</p>';
+            
+            // 按行处理，避免正则冲突
+            const lines = markdownText.split('\n');
+            let html = '';
+            let inList = false;
+            
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i];
+                let trimmed = line.trim();
+                
+                // 空行
+                if (trimmed === '') {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    continue;
+                }
+                
+                // 标题 ##
+                if (trimmed.startsWith('## ')) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += '<h3 style="color:#2c3e50;margin:1.2rem 0 0.8rem;border-left:4px solid #667eea;padding-left:12px;">' + escapeHtml(trimmed.substring(3)) + '</h3>';
+                    continue;
+                }
+                if (trimmed.startsWith('# ')) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += '<h2 style="color:#2c3e50;margin:1.5rem 0 1rem;border-left:4px solid #667eea;padding-left:15px;">' + escapeHtml(trimmed.substring(2)) + '</h2>';
+                    continue;
+                }
+                if (trimmed.startsWith('### ')) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += '<h4 style="color:#34495e;margin:1rem 0 0.5rem;">' + escapeHtml(trimmed.substring(4)) + '</h4>';
+                    continue;
+                }
+                
+                // 列表项 - 或 1. 2.
+                if (trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.match(/^\d+\.\s/)) {
+                    let content = trimmed.replace(/^[-*\d]+\.\s*/, '');
+                    // 处理加粗和斜体
+                    content = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    content = content.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                    if (!inList) { html += '<ul style="padding-left:1.5rem;margin-bottom:0.8rem;">'; inList = true; }
+                    html += '<li style="margin-bottom:0.3rem;line-height:1.6;">' + content + '</li>';
+                    continue;
+                }
+                
+                // 普通段落
+                if (inList) { html += '</ul>'; inList = false; }
+                let paragraph = escapeHtml(trimmed);
+                paragraph = paragraph.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                paragraph = paragraph.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                html += '<p style="margin-bottom:0.5rem;line-height:1.6;">' + paragraph + '</p>';
+            }
+            
+            if (inList) html += '</ul>';
+            
+            return '<div style="line-height:1.7;font-size:1rem;">' + html + '</div>';
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('studyDataForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitData();
+        });
+        
+        async function submitData() {
+            const subject = document.getElementById('subject').value;
+            const score = document.getElementById('score').value;
+            const study_hours = document.getElementById('study_hours').value;
+            
+            const submitBtn = document.querySelector('#studyDataForm button[type="submit"]');
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>分析中...';
+            submitBtn.disabled = true;
+            
+            function showSubmitStatus(type, message) {
+                const statusDiv = document.getElementById('submitStatus');
+                statusDiv.innerHTML = `
+                    <div class="alert alert-${type} alert-dismissible fade show">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+            }
+            
+            if (!subject || !score || !study_hours) {
+                showSubmitStatus('danger', '请填写所有字段');
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+                return;
+            }
+            
+            try {
+                const response = await fetch('/submit-study-data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subject, score, study_hours })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    showSubmitStatus('success', '数据分析成功！');
+                    document.getElementById('results').style.display = 'block';
+                    const recommendationsHtml = renderMarkdownSimple(data.analysis.aiRecommendations);
+                    document.getElementById('recommendations').innerHTML = recommendationsHtml;
+                    document.getElementById('recommendations').classList.remove('alert-info');
+                    document.getElementById('recommendations').classList.add('alert-success');
+                    updateCharts(data.analysis.subjects);
+                } else {
+                    showSubmitStatus('danger', '提交失败: ' + (data.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showSubmitStatus('danger', '请求失败: ' + error.message);
+            } finally {
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+            }
+        }
+        
+        function updateCharts(subjects) {
+            if (scoreChart) scoreChart.destroy();
+            if (hoursChart) hoursChart.destroy();
+            
+            const scoreCtx = document.getElementById('scoreChart').getContext('2d');
+            scoreChart = new Chart(scoreCtx, {
+                type: 'pie',
+                data: {
+                    labels: subjects.labels,
+                    datasets: [{
+                        data: subjects.scores,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    plugins: {
+                        title: { display: true, text: '各科成绩分布', font: { size: 16 } },
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+            
+            const hoursCtx = document.getElementById('hoursChart').getContext('2d');
+            hoursChart = new Chart(hoursCtx, {
+                type: 'bar',
+                data: {
+                    labels: subjects.labels,
+                    datasets: [{
+                        label: '学习时长(小时)',
+                        data: subjects.hours,
+                        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: { y: { beginAtZero: true } },
+                    plugins: {
+                        title: { display: true, text: '各科学习时长', font: { size: 16 } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

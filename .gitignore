@@ -1,0 +1,36 @@
+# 环境变量（含API密钥）
+.env
+
+# 数据库（含用户数据）
+*.db
+*.sqlite
+*.sqlite3
+
+# Python 虚拟环境
+.venv/
+venv/
+env/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE 配置文件
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log
+
+# 备份目录
+static_backup_*/
+
+
