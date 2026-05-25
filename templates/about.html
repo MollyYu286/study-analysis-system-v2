@@ -1,0 +1,114 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="学习情况分析系统的关于我们页面。">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>学习情况分析系统 - 关于我们</title>
+
+    <link rel="stylesheet" href="/static/static2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/static2/css/fontawesome.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #e8e0f0;
+            padding-top: 60px;
+        }
+        .top-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            height: 60px;
+        }
+        .top-nav .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+        .top-nav .brand {
+            font-weight: bold; color: #fff; text-decoration: none; font-size: 18px;
+        }
+        .top-nav .nav-links { display: flex; align-items: center; gap: 5px; }
+        .top-nav .nav-links a {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .top-nav .nav-links a:hover { background: rgba(255,255,255,0.2); color: #fff; }
+        .top-nav .nav-links a.active { background: rgba(255,255,255,0.25); color: #fff; font-weight: bold; }
+        .about-section {
+            background: #fff;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 1000px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        .about-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        .about-section p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 统一导航栏 -->
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="brand">学习情况分析系统</a>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('teach') }}">班级分析</a>
+                <a href="{{ url_for('analysis') }}">个人分析</a>
+                <a href="{{ url_for('habit') }}">学习习惯</a>
+                <a href="{{ url_for('post_comment') }}">学习交流</a>
+                <a href="{{ url_for('about') }}" class="active">关于</a>
+                <a href="{{ url_for('login_page') }}">登录</a>
+            </div>
+        </div>
+    </nav>
+
+        <main style="background-color: #e8e0f0; min-height: calc(100vh - 60px); padding: 40px 0;">
+                        <div class="about-section">
+                <div class="row align-items-center">
+                    <div class="col-md-5 text-center">
+                        <img src="static/images/about.png" alt="关于我们" style="max-width:80%; border-radius:10px;">
+                    </div>
+                    <div class="col-md-7">
+                        <h2>我们的使命</h2>
+                        <p>在数字化浪潮深刻改变教育格局的当下，我们肩负着以创新学习情况分析技术推动教育领域变革的重大使命。我们深知，每个学习者都是独特的个体，在复杂多变的教育环境中，他们亟需找到契合自身的学习节奏与方法。</p>
+                        <p>基于对个体差异的深刻理解，我们依托大数据分析与人工智能技术，精心为每一位学习者定制个性化学习方案。该方案不仅关注学习成绩，更全面考量学习习惯、速度以及学习过程中的情感因素，力求全方位满足学习者的需求。</p>
+                        <p>对于教育者而言，我们的系统是他们教学过程中的得力伙伴。通过提供详尽的班级整体学习报告、精准的学生个体学习进展跟踪以及具有针对性的教学建议，助力教育者深入洞察学生学习状况，灵活调整教学策略，显著提升教学的精准度与实效性。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-section">
+                <h2>我们的愿景</h2>
+                <p>我们怀揣着构建全球领先学习生态系统的宏伟愿景，致力于让学习变得更高效、有趣且个性化。通过不断拓展系统功能与服务边界，我们期望打造一个集学习分析、教学资源共享、学习社区互动于一体的综合性平台。</p>
+                <p>在这个平台上，学生不仅能获取量身定制的学习建议与指导，还可与全球学习者交流互动，分享学习经验与心得。教育者则能够共享优质教学资源，共同探讨教学方法与教育理念，推动教育的全球化与多元化发展。</p>
+                <p>我们坚信，通过不懈努力，未来学习将突破时间与空间的限制，每个人都能随时随地畅享优质教育资源与个性化学习支持。我们矢志成为教育变革的引领者，为构建公平、高效、充满活力的教育世界而不懈奋斗。</p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

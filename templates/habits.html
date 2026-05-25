@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="IE=edge">
+    <meta name="description" content="学习情况分析系统 - 学习习惯分析页面">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>学习情况分析系统 - 学习习惯分析</title>
+
+    <!-- 仅加载必要CSS（使用本地文件） -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='static2/css/bootstrap.min.css') }}">
+    <script src="{{ url_for('static', filename='static2/js/jquery-3.5.1.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='static2/js/bootstrap.bundle.min.js') }}"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        body {
+            background-color: #e8e0f0;
+            font-family: 'Arial', sans-serif;
+            padding-top: 60px;
+        }
+                .top-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            height: 60px;
+        }
+        .top-nav .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+        .top-nav .brand {
+            font-weight: bold; color: #fff; text-decoration: none; font-size: 18px;
+        }
+        .top-nav .nav-links { display: flex; align-items: center; gap: 5px; }
+        .top-nav .nav-links a {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .top-nav .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+        .top-nav .nav-links a.active {
+            background: rgba(255,255,255,0.25);
+            color: #fff;
+            font-weight: bold;
+        }
+        .chart-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            position: relative;
+        }
+        .analysis-card {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 1rem 0;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+
+<body style="background-color: #e8e0f0;">
+    <!-- 导航栏 -->
+    <nav class="top-nav">
+        <div class="nav-container">
+                        <a href="{{ url_for('index') }}" class="brand">学习情况分析系统</a>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('teach') }}">班级分析</a>
+                <a href="{{ url_for('analysis') }}">个人分析</a>
+                <a href="{{ url_for('habit') }}" class="active">学习习惯</a>
+                <a href="{{ url_for('post_comment') }}">学习交流</a>
+                <a href="{{ url_for('about') }}">关于</a>
+                <a href="{{ url_for('login_page') }}">登录</a>
+            </div>
+        </div>
+    </nav>
+    <main class="container py-5">
+        <section class="analysis-card">
+            <h3 class="text-center mb-4">📊 学习时间录入</h3>
+            <form id="dataForm">
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <label class="form-label">周一</label>
+                        <input type="number" class="form-control" id="mon" min="0" max="24" step="0.5" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label">周二</label>
+                        <input type="number" class="form-control" id="tue" min="0" max="24" step="0.5" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label">周三</label>
+                        <input type="number" class="form-control" id="wed" min="0" max="24" step="0.5" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label">周四</label>
+                        <input type="number" class="form-control" id="thu" min="0" max="24" step="0.5" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label">周五</label>
+                        <input type="number" class="form-control" id="fri" min="0" max="24" step="0.5" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label">周六</label>
+                        <input type="number" class="form-control" id="sat" min="0" max="24" step="0.5" required>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label">周日</label>
+                        <input type="number" class="form-control" id="sun" min="0" max="24" step="0.5" required>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary px-5">
+                        <i class="bi bi-graph-up"></i> 生成报告
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="analysis-card">
+            <div class="chart-header d-flex justify-content-between align-items-center mb-3">
+                <h4>学习时间分布</h4>
+                <div class="chart-controls">
+                    <button class="btn btn-sm btn-outline-secondary" data-chart-type="line">折线图</button>
+                    <button class="btn btn-sm btn-outline-secondary" data-chart-type="bar">柱状图</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="analysisChart"></canvas>
+            </div>
+        </section>
+
+        <section class="analysis-card">
+            <h4 class="mb-3">📝 分析建议</h4>
+            <div id="timeSummary" class="alert alert-info"></div>
+            <div id="detailedAnalysis" class="row">
+                <div class="col-md-10">
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5>🎯 优化建议</h5>
+                            <p id="optimizationTips"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        class HabitAnalyzer {
+            constructor() {
+                this.chart = null;
+                this.initEventListeners();
+                this.loadSavedData();
+            }
+
+            initEventListeners() {
+                $('#dataForm').on('submit', e => this.handleSubmit(e));
+                $('[data-chart-type]').click(e => this.switchChartType(e));
+            }
+
+            handleSubmit(e) {
+                e.preventDefault();
+                const data = this.getFormData();
+                this.saveData(data);
+                this.renderChart(data);
+                this.generateReport(data);
+            }
+
+            getFormData() {
+                return ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(id => {
+                    const input = document.getElementById(id);
+                    return parseFloat(input.value) || 0;
+                });
+            }
+
+            saveData(data) {
+                localStorage.setItem('learningData', JSON.stringify(data));
+            }
+
+            loadSavedData() {
+                const saved = localStorage.getItem('learningData');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].forEach((id, i) => {
+                        const input = document.getElementById(id);
+                        input.value = data[i];
+                    });
+                }
+            }
+
+            renderChart(data) {
+                if (this.chart) this.chart.destroy();
+
+                const ctx = document.getElementById('analysisChart').getContext('2d');
+                this.chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                        datasets: [{
+                            label: '学习时长 (小时)',
+                            data: data,
+                            borderColor: '#4e73df',
+                            backgroundColor: '#e8e0f0',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            switchChartType(e) {
+                const type = $(e.target).data('chart-type');
+                this.chart.config.type = type;
+                this.chart.update();
+            }
+
+            generateReport(data) {
+                const total = data.reduce((a, b) => a + b, 0);
+                const avg = total / data.length;
+                const max = Math.max(...data);
+                const min = Math.min(...data);
+
+                $('#timeSummary').html(`
+                    <strong>本周总学习时间：</strong>${total} 小时<br>
+                    <strong>日均学习时间：</strong>${avg.toFixed(1)} 小时<br>
+                    <strong>最长学习日：</strong>${max} 小时<br>
+                    <strong>最短学习日：</strong>${min} 小时
+                `);
+
+                const analysis = [];
+                if (max - min > 4) analysis.push("您的学习时间波动较大，建议保持更稳定的学习节奏");
+                if (data[5] + data[6] > 10) analysis.push("周末学习时间较长，注意劳逸结合");
+                if (total < 20) analysis.push("建议增加每日学习时间至少30分钟");
+
+                $('#optimizationTips').html(analysis.map(t => `• ${t}`).join('<br>'));
+            }
+        }
+
+        new HabitAnalyzer();
+    </script>
+</body>
+</html>

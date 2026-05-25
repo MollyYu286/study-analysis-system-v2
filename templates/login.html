@@ -1,0 +1,198 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN">
+
+<head>
+    <title>学习情况分析系统 - 登录</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta charset="UTF-8" />
+    <meta name="keywords" content="学习情况分析系统, 学习分析, 学生报告, 课程分析">
+    <script>
+        addEventListener("load", function () {
+            setTimeout(hideURLbar, 0);
+        }, false);
+
+        function hideURLbar() {
+            window.scrollTo(0, 1);
+        }
+    </script>
+    <link href="/static/moban3007/css/fontawesome-all.css" rel="stylesheet">
+    <link href="/static/moban3007/css/style.css" rel="stylesheet">
+    <style>
+        .login-container {
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .switch-form {
+            text-align: center;
+            margin-top: 15px;
+            cursor: pointer;
+            color: #007bff;
+        }
+        .switch-form:hover {
+            text-decoration: underline;
+        }
+        .form-footer {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .form-footer a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        .error-message {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body style="background-color: #e8e0f0;">
+    <h1 style="text-align: center;">学习情况分析系统</h1>
+    <div class="sub-main-w3">
+        <form id="loginForm" action="/login" method="post">
+            <h2>开启学习之旅吧！
+                <i class="fas fa-level-down-alt"></i>
+            </h2>
+            <div class="form-style-agile">
+                <label for="username">
+                    <i class="fas fa-user"></i>
+                    用户名
+                </label>
+                <input placeholder="请输入用户名" name="Name" id="username" type="text" required="">
+            </div>
+            <div class="form-style-agile">
+                <label for="password">
+                    <i class="fas fa-unlock-alt"></i>
+                    密码
+                </label>
+                <input placeholder="请输入密码" name="Password" id="password" type="password" required="">
+            </div>
+            <div class="wthree-text">
+                <ul>
+                    <li>
+                        <label class="anim">
+                            <input type="checkbox" class="checkbox" name="remember">
+                            <span>记住我</span>
+                        </label>
+                    </li>
+                    <li style="float: right;">
+                        <a href="#" id="showRegister" class="switch-form">没有账号？点击注册</a>
+                    </li>
+                </ul>
+            </div>
+            <input type="submit" value="登录" id="loginBtn">
+        </form>
+
+        <form id="registerForm" action="/register" method="post" style="display: none;">
+            <h2>创建新账号
+                <i class="fas fa-user-plus"></i>
+            </h2>
+            <div class="form-style-agile">
+                <label for="reg_username">
+                    <i class="fas fa-user"></i>
+                    用户名
+                </label>
+                <input placeholder="设置用户名（至少3个字符）" name="Name" id="reg_username" type="text" required="">
+            </div>
+            <div class="form-style-agile">
+                <label for="reg_password">
+                    <i class="fas fa-unlock-alt"></i>
+                    密码
+                </label>
+                <input placeholder="设置密码（至少3个字符）" name="Password" id="reg_password" type="password" required="">
+            </div>
+            <div class="form-style-agile">
+                <label for="reg_confirm_password">
+                    <i class="fas fa-lock"></i>
+                    确认密码
+                </label>
+                <input placeholder="再次输入密码" id="reg_confirm_password" type="password" required="">
+            </div>
+            <input type="submit" value="注册" id="registerBtn">
+            <div class="form-footer">
+                <a href="#" id="showLogin">已有账号？点击登录</a>
+            </div>
+        </form>
+
+        <div id="errorMessage" class="error-message"></div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2025 学习情况分析系统. 保留所有权利.</p>
+    </div>
+
+    <script>
+        // 切换登录/注册表单
+        document.getElementById('showRegister').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+        });
+
+        document.getElementById('showLogin').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+        });
+
+        // 注册表单验证
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            var password = document.getElementById('reg_password').value;
+            var confirm = document.getElementById('reg_confirm_password').value;
+            var username = document.getElementById('reg_username').value;
+
+            if (username.length < 3) {
+                e.preventDefault();
+                showError('用户名长度不能少于3个字符');
+                return;
+            }
+            if (password.length < 3) {
+                e.preventDefault();
+                showError('密码长度不能少于3个字符');
+                return;
+            }
+            if (password !== confirm) {
+                e.preventDefault();
+                showError('两次输入的密码不一致');
+                return;
+            }
+        });
+
+        // 登录表单验证
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            var username = document.getElementById('username').value;
+            var password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                e.preventDefault();
+                showError('用户名和密码不能为空');
+            }
+        });
+
+        function showError(message) {
+            var errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(function() {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // 检查URL参数显示错误信息
+        var urlParams = new URLSearchParams(window.location.search);
+        var error = urlParams.get('error');
+        if (error) {
+            showError(decodeURIComponent(error));
+        }
+    </script>
+</body>
+
+</html>
